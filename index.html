@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Cleaning and Data Manipulation</title>
+    <!-- Adding Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Adding FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-center">
+            <div
+                class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
+                <i class="fa-solid fa-database text-white text-3xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-white tracking-tight">Data Cleaning and </br> Data Manipulation</h1>
+            <p class="text-blue-100 mt-2 font-medium">Core Topics & Tools</p>
+        </div>
+
+        <div class="p-6">
+            <ul class="space-y-3">
+
+                <li>
+                    <a href="./html/numpy.html"
+                        class="group flex items-center justify-between px-5 py-4 bg-slate-50 hover:bg-blue-50 border border-slate-100 hover:border-blue-200 rounded-xl transition-all duration-300 ease-in-out shadow-sm hover:shadow-md cursor-pointer">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
+                                <i class="fa-solid fa-calculator text-lg"></i>
+                            </div>
+                            <span
+                                class="text-slate-700 font-semibold text-lg group-hover:text-blue-700 transition-colors duration-300">Numpy</span>
+                        </div>
+                        <i
+                            class="fa-solid fa-chevron-right text-slate-400 group-hover:text-blue-600 transition-transform duration-300 group-hover:translate-x-1"></i>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./html/panda.html"
+                        class="group flex items-center justify-between px-5 py-4 bg-slate-50 hover:bg-indigo-50 border border-slate-100 hover:border-indigo-200 rounded-xl transition-all duration-300 ease-in-out shadow-sm hover:shadow-md cursor-pointer">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-300">
+                                <i class="fa-solid fa-table text-lg"></i>
+                            </div>
+                            <span
+                                class="text-slate-700 font-semibold text-lg group-hover:text-indigo-700 transition-colors duration-300">Pandas</span>
+                        </div>
+                        <i
+                            class="fa-solid fa-chevron-right text-slate-400 group-hover:text-indigo-600 transition-transform duration-300 group-hover:translate-x-1"></i>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./html/data_cleaning.html"
+                        class="group flex items-center justify-between px-5 py-4 bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 rounded-xl transition-all duration-300 ease-in-out shadow-sm hover:shadow-md cursor-pointer">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
+                                <i class="fa-solid fa-broom text-lg"></i>
+                            </div>
+                            <span
+                                class="text-slate-700 font-semibold text-lg group-hover:text-emerald-700 transition-colors duration-300">Data
+                                Cleaning</span>
+                        </div>
+                        <i
+                            class="fa-solid fa-chevron-right text-slate-400 group-hover:text-emerald-600 transition-transform duration-300 group-hover:translate-x-1"></i>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="./html/data_manipulation.html"
+                        class="group flex items-center justify-between px-5 py-4 bg-slate-50 hover:bg-purple-50 border border-slate-100 hover:border-purple-200 rounded-xl transition-all duration-300 ease-in-out shadow-sm hover:shadow-md cursor-pointer">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-10 h-10 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-colors duration-300">
+                                <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                            </div>
+                            <span
+                                class="text-slate-700 font-semibold text-lg group-hover:text-purple-700 transition-colors duration-300">Data
+                                Manipulation</span>
+                        </div>
+                        <i
+                            class="fa-solid fa-chevron-right text-slate-400 group-hover:text-purple-600 transition-transform duration-300 group-hover:translate-x-1"></i>
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+
+        <div class="bg-slate-50 p-4 border-t border-slate-100 text-center">
+            <p class="text-sm text-slate-500 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-book-open"></i> Select a topic to begin learning
+            </p>
+        </div>
+    </div>
+
+</body>
+
+</html>

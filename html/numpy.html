@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NumPy Interactive Tutorial</title>
+
+    <!-- Google Fonts: Inter for UI, Fira Code for Code snippets -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- PrismJS for Syntax Highlighting (Light Theme) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet" />
+
+    <!-- Custom Configuration for Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        },
+                        python: {
+                            yellow: '#FFD43B',
+                            blue: '#306998'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            /* light slate background */
+            color: #334155;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            position: relative;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            max-w: 4xl;
+            background: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            padding: 3rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .slide.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* PrismJS Overrides for better aesthetic inside Tailwind */
+        pre[class*="language-"] {
+            border-radius: 0.75rem;
+            margin-top: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+        }
+
+        code[class*="language-"],
+        pre[class*="language-"] {
+            font-family: 'Fira Code', monospace;
+            text-shadow: none;
+        }
+
+        .nav-btn {
+            transition: all 0.2s ease-in-out;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .nav-btn:not(:disabled):hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(14, 165, 233, 0.3);
+        }
+
+        /* Custom Scrollbar for code blocks */
+        pre::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        pre::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+
+        pre::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        pre::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <header class="w-full bg-white border-b border-slate-200 py-4 px-6 shadow-sm sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <svg class="w-8 h-8 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5">
+                    </path>
+                </svg>
+                <h1 class="text-xl font-bold text-slate-800 tracking-tight">NumPy <span
+                        class="text-brand-600 font-light">Interactive</span></h1>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="flex items-center space-x-2">
+                <span id="page-indicator" class="text-sm font-semibold text-slate-500">Page 1 / 10</span>
+            </div>
+        </div>
+        <!-- Thin Progress Bar Line -->
+        <div class="absolute bottom-0 left-0 h-0.5 bg-brand-500 transition-all duration-300 ease-out" id="progress-bar"
+            style="width: 10%;"></div>
+    </header>
+
+    <main class="slide-container w-full max-w-5xl mx-auto">
+
+        <!-- Slide 1: Introduction & Creating Arrays -->
+        <div class="slide active" id="slide-0">
+            <div class="mb-2 uppercase tracking-wider text-sm font-semibold text-brand-600">Chapter 1</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-6">Creating Arrays</h2>
+            <p class="text-lg text-slate-600 mb-4 leading-relaxed">
+                NumPy (Numerical Python) is the foundational package for scientific computing in Python. The core of
+                NumPy is the <strong>ndarray</strong> object, an n-dimensional array of homogeneous data types. Let's
+                look at how to create them.
+            </p>
+            <ul class="list-disc pl-6 text-slate-600 space-y-2 mb-6">
+                <li><code>np.array()</code>: Creates an array from a regular Python list.</li>
+                <li><code>np.zeros()</code> / <code>np.ones()</code>: Initializes arrays filled with 0s or 1s.</li>
+                <li><code>np.arange()</code>: Creates sequential arrays (like Python's <code>range()</code>).</li>
+                <li><code>np.linspace()</code>: Creates arrays with evenly spaced values over a specified interval.</li>
+            </ul>
+
+            <pre><code class="language-python">import numpy as np
+
+# From a Python list
+arr1 = np.array([1, 2, 3, 4, 5])
+
+# Matrix of zeros (3 rows, 4 columns)
+zeros_mat = np.zeros((3, 4))
+
+# Sequence from 0 to 10 with a step of 2
+seq = np.arange(0, 12, 2)  # [0, 2, 4, 6, 8, 10]
+
+# 5 evenly spaced numbers between 0 and 1
+linear = np.linspace(0, 1, 5) # [0.  0.25 0.5  0.75 1. ]
+
+print("Array:", arr1)</code></pre>
+        </div>
+
+        <!-- Slide 2: Array Attributes -->
+        <div class="slide" id="slide-1">
+            <div class="mb-2 uppercase tracking-wider text-sm font-semibold text-brand-600">Chapter 2</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-6">Array Attributes</h2>
+            <p class="text-lg text-slate-600 mb-4 leading-relaxed">
+                Once you have a NumPy array, it's crucial to understand its structure. NumPy arrays have built-in
+                attributes that provide metadata about the array.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                    <span class="font-bold text-slate-800">.ndim</span> - Number of dimensions (axes).
+                </div>
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                    <span class="font-bold text-slate-800">.shape</span> - Tuple of array dimensions (e.g., (3,4) for a
+                    3x4 matrix).
+                </div>
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                    <span class="font-bold text-slate-800">.size</span> - Total number of elements in the array.
+                </div>
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                    <span class="font-bold text-slate-800">.dtype</span> - Data type of the array's elements.
+                </div>
+            </div>
+
+            <pre><code class="language-python">np.random.seed(0) # For reproducibility
+x3 = np.random.randint(10, size=(3, 4, 5)) # 3D array
+
+print("x3 ndim: ", x3.ndim)   # Output: 3
+print("x3 shape:", x3.shape)  # Output: (3, 4, 5)
+print("x3 size: ", x3.size)   # Output: 60
+print("x3 dtype:", x3.dtype)  # Output: int64 (or int32)</code></pre>
+        </div>
+
+        <!-- Slide 3: Data Types and Memory -->
+        <div class="slide" id="slide-2">
+            <div class="mb-2 uppercase tracking-wider text-sm font-semibold text-brand-600">Chapter 3</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-6">Data Types and Memory</h2>
+            <p class="text-lg text-slate-600 mb-4 leading-relaxed">
+                Unlike Python lists, NumPy arrays contain elements of a <strong>single data type</strong>. This
+                homogeneity makes NumPy highly efficient in terms of memory and performance.
+            </p>
+            <p class="text-md text-slate-600 mb-4">
+                You can specify the data type when creating an array using the <code>dtype</code> keyword argument.
+                NumPy supports a massive variety of types, including <code>int8</code>, <code>int16</code>,
+                <code>int32</code>, <code>float32</code>, <code>float64</code>, etc.
+            </p>
+
+            <pre><code class="language-python"># Forcing a specific data type
+float_arr = np.array([1, 2, 3], dtype='float32')
+print(float_arr)  # [1. 2. 3.]
+
+# Memory inspection
+print("Item size in bytes:", float_arr.itemsize) # 4 bytes (32 bits)
+print("Total array bytes:", float_arr.nbytes)    # 12 bytes (4 * 3)
+
+# Changing data type (Casting)
+int_arr = float_arr.astype('int32')
+print(int_arr)    # [1 2 3]</code></pre>
+        </div>
+
+        <!-- Slide 4: Basic Indexing & Slicing -->
+        <div class="slide" id="slide-3">
+            <div class="mb-2 uppercase tracking-wider text-sm font-semibold text-brand-600">Chapter 4</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-6">Basic Indexing & Slicing</h2>
+            <p class="text-lg text-slate-600 mb-4 leading-relaxed">
+                Accessing elements in NumPy is similar to Python lists but extends beautifully to multiple dimensions.
+                Slicing syntax follows: <code>x[start:stop:step]</code>.
+            </p>
+
+            <pre><code class="language-python">arr = np.array([0, 10, 20, 30, 40, 50])
+
+# 1D Indexing & Slicing
+print(arr[1])        # 10
+print(arr[2:5])      # [20, 30, 40]
+print(arr[::-1])     # [50, 40, 30, 20, 10, 0] (Reversed)
+
+# 2D Indexing (Matrix)
+matrix = np.array([[1, 2, 3],
+                   [4, 5, 6],
+                   [7, 8, 9]])
+
+print(matrix[0, 0])  # 1 (Row 0, Col 0)
+print(matrix[:2, 1:]) # Rows 0-1, Cols 1-end
+# Output:
+# [[2 3]
+#  [5 6]]</code></pre>
+        </div>
+
+        <!-- Slide 5: Boolean Indexing (Masking) -->
+        <div class="slide" id="slide-4">
+            <div class="mb-2 uppercase tracking-wider text-sm font-semibold text-brand-600">Chapter 5</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-6">Boolean Indexing (Masking)</h2>
+            <p class="text-lg text-slate-600 mb-4 leading-relaxed">
+                Boolean indexing allows you to select elements from an array based on logical conditions. This is often
+                called <strong>masking</strong> and is incredibly powerful for filtering data without writing explicit
+                loops.
+            </p>
+
+            <pre><code class="language-python">data = np.array([1, 5, 2, 8, 10, 3, 6])
+
+# Create a boolean mask
+mask = data > 4
+print(mask)
+# [False  True False  True  True False  True]
+
+# Apply the mask to filter the array
+filtered_data = data[mask]
+print(filtered_data)
+# [ 5  8 10  6]
+
+# One-liner equivalent
+evens = data[data % 2 == 0]
+print(evens)
+# [ 2  8 10  6]</code></pre>
+        </div>
+
+        <!-- Slide 6: Reshaping -->
+        <div class="slide" id="slide-5">
+            <div class="mb-2 uppercase tracking-wider text-sm font-semibold text-brand-600">Chapter 6</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-6">Reshaping Arrays</h2>
+            <p class="text-lg text-slate-600 mb-4 leading-relaxed">
+                You can change the shape of an array without changing its data using the <code>reshape()</code> method.
+                The new shape must contain the exact same number of elements as the original shape.
+            </p>
+
+            <pre><code class="language-python"># Create a 1D array of 12 elements
+grid_1d = np.arange(1, 13)
+
+# Reshape to a 3x4 2D matrix
+grid_2d = grid_1d.reshape((3, 4))
+print(grid_2d)
+# [[ 1  2  3  4]
+#  [ 5  6  7  8]
+#  [ 9 10 11 12]]
+
+# Transposing a matrix (swapping rows and columns)
+print(grid_2d.T)
+# [[ 1  5  9]
+#  [ 2  6 10]
+#  [ 3  7 11]
+#  [ 4  8 12]]</code></pre>
+        </div>
+
+        <!-- Slide 7: Vectorized Operations -->
+        <div class="slide" id="slide-6">
+            <div class="mb-2 uppercase tracking-wider text-sm font-semibold text-brand-600">Chapter 7</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-6">Vectorized Operations</h2>
+            <p class="text-lg text-slate-600 mb-4 leading-relaxed">
+                NumPy pushes loops into compiled C code. Doing math on arrays is executed element-wise, drastically
+                improving performance compared to iterating through Python lists. This is known as
+                <strong>vectorization</strong>.
+            </p>
+
+            <pre><code class="language-python">a = np.array([1, 2, 3, 4])
+b = np.array([10, 20, 30, 40])
+
+# Element-wise addition
+print(a + b)      # [11, 22, 33, 44]
+
+# Element-wise multiplication
+print(a * b)      # [10, 40, 90, 160]
+
+# Scalar operations
+print(a * 100)    # [100, 200, 300, 400]
+print(a ** 2)     # [1, 4, 9, 16] (Exponential)</code></pre>
+        </div>
+
+        <!-- Slide 8: Broadcasting Rules -->
+        <div class="slide" id="slide-7">
+            <div class="mb-2 uppercase tracking-wider text-sm font-semibold text-brand-600">Chapter 8</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-6">Broadcasting Rules</h2>
+            <p class="text-lg text-slate-600 mb-4 leading-relaxed">
+                Broadcasting describes how NumPy treats arrays with different shapes during arithmetic operations. The
+                smaller array is "broadcast" across the larger array so that they have compatible shapes.
+            </p>
+            <div class="bg-brand-50 border-l-4 border-brand-500 p-4 mb-4 text-sm text-slate-700 rounded">
+                <strong>Rule:</strong> Two dimensions are compatible if they are equal, or if one of them is 1. NumPy
+                compares shapes starting from the trailing (rightmost) dimensions.
+            </div>
+
+            <pre><code class="language-python">matrix = np.ones((3, 3))    # Shape: (3, 3)
+row = np.array([0, 1, 2])   # Shape: (3,)
+
+# The 1D array 'row' is broadcast across all rows of 'matrix'
+result = matrix + row
+print(result)
+# [[1. 2. 3.]
+#  [1. 2. 3.]
+#  [1. 2. 3.]]
+
+# Broadcasting a column vector
+col = np.array([[0], [1], [2]]) # Shape: (3, 1)
+print(row + col)                # Row gets stretched down, Col stretched across
+# [[0 1 2]
+#  [1 2 3]
+#  [2 3 4]]</code></pre>
+        </div>
+
+        <!-- Slide 9: Universal Functions (ufuncs) -->
+        <div class="slide" id="slide-8">
+            <div class="mb-2 uppercase tracking-wider text-sm font-semibold text-brand-600">Chapter 9</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-6">Universal Functions (ufuncs)</h2>
+            <p class="text-lg text-slate-600 mb-4 leading-relaxed">
+                A universal function (or <strong>ufunc</strong>) operates on ndarrays in an element-by-element fashion.
+                They support array broadcasting, type casting, and are heavily optimized.
+            </p>
+            <p class="text-md text-slate-600 mb-4">
+                Common ufuncs include math operations (<code>np.sqrt</code>, <code>np.exp</code>), trigonometry
+                (<code>np.sin</code>, <code>np.cos</code>), and summary statistics (<code>np.sum</code>,
+                <code>np.mean</code>).
+            </p>
+
+            <pre><code class="language-python">arr = np.array([1, 4, 9, 16])
+
+# Calculate square root element-wise
+print(np.sqrt(arr))     # [1. 2. 3. 4.]
+
+# Calculate exponential (e^x)
+print(np.exp(arr))
+
+# Summary statistics (Aggregation)
+data = np.random.random(100)
+print("Mean:", np.mean(data))
+print("Max:", np.max(data))
+print("Sum:", np.sum(data))
+
+# Find the index of the maximum value
+print("Index of Max:", np.argmax(data))</code></pre>
+        </div>
+
+        <!-- Slide 10: Final Code Example -->
+        <div class="slide" id="slide-9">
+            <div class="mb-2 uppercase tracking-wider text-sm font-semibold text-brand-600">Chapter 10</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-6">Sample Tutorial Code</h2>
+            <p class="text-lg text-slate-600 mb-4 leading-relaxed">
+                Let's combine what we've learned. Here is a practical example simulating stock price movements using
+                random normal distribution and calculating moving metrics.
+            </p>
+
+            <pre><code class="language-python">import numpy as np
+
+# 1. Initialization
+np.random.seed(42)
+days = 10
+# Simulate daily returns of a stock (mean=0, std=0.02)
+daily_returns = np.random.normal(0, 0.02, days)
+
+# 2. Vectorized Math & Broadcasting
+# Calculate price multiplier (1 + return)
+multipliers = 1 + daily_returns
+
+# 3. Universal Functions (ufuncs)
+# cumulative product to get price path from $100 base
+initial_price = 100.0
+price_path = initial_price * np.cumprod(multipliers)
+
+# 4. Masking & Filtering
+# Find days where price dropped below the initial price
+under_water_mask = price_path < initial_price
+under_water_prices = price_path[under_water_mask]
+
+# 5. Attributes & Output
+print(f"Price Path Shape: {price_path.shape}")
+print(f"Final Price: ${price_path[-1]:.2f}")
+print(f"Lowest Price: ${np.min(price_path):.2f}")
+print(f"Days spent underwater: {np.sum(under_water_mask)} days")
+</code></pre>
+        </div>
+
+    </main>
+
+    <!-- Footer / Navigation -->
+    <footer class="w-full bg-white border-t border-slate-200 py-6 px-6">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+
+            <button id="btn-back"
+                class="nav-btn flex items-center justify-center px-6 py-3 bg-slate-100 text-slate-700 font-semibold rounded-lg hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-50">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+                Back
+            </button>
+
+            <div class="flex space-x-2" id="dot-indicators">
+                <!-- Dots populated by JS -->
+            </div>
+
+            <button id="btn-next"
+                class="nav-btn flex items-center justify-center px-6 py-3 bg-brand-600 text-white font-semibold rounded-lg hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 shadow-md disabled:opacity-50">
+                Next
+                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
+
+        </div>
+    </footer>
+
+    <!-- PrismJS Core and Python Language specific syntax highlighter -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+
+    <script src="../js/numpy.js"></script>
+</body>
+
+</html>

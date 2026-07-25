@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Cleaning in Python</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Include highlight.js for code formatting -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            /* Tailwind slate-50 */
+            color: #1e293b;
+            /* Tailwind slate-800 */
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        pre {
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.9em;
+        }
+
+        /* Custom highlight for inline code */
+        :not(pre)>code {
+            background-color: #e2e8f0;
+            /* slate-200 */
+            padding: 0.1rem 0.3rem;
+            border-radius: 0.25rem;
+            color: #b91c1c;
+            /* red-700 for distinct visibility */
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm py-4 px-6 md:px-12 sticky top-0 z-10">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-indigo-700 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+                Python Data Cleaning
+            </h1>
+            <div class="text-sm font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                Page <span id="current-page-num">1</span> / <span id="total-pages"></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow w-full max-w-4xl mx-auto p-6 md:p-12 mb-20">
+
+        <!-- Page 1: Introduction -->
+        <section id="page-1" class="page active">
+            <h2 class="text-3xl font-bold mb-6 text-slate-900 border-b pb-2">Introduction to Data Cleaning</h2>
+            <div class="prose prose-slate lg:prose-lg max-w-none">
+                <p class="text-lg leading-relaxed mb-6">
+                    Welcome to the comprehensive guide on Data Cleaning using Python and Pandas. Data cleaning is often
+                    cited as the most time-consuming task for data scientists, taking up to 80% of their time. It's a
+                    critical step; garbage in, garbage out!
+                </p>
+                <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-lg mb-8">
+                    <h3 class="font-bold text-indigo-800 text-lg mb-2">Why Clean Data?</h3>
+                    <ul class="list-disc pl-5 text-indigo-900 space-y-1">
+                        <li><strong>Accuracy:</strong> Ensures models learn from correct information.</li>
+                        <li><strong>Completeness:</strong> Handles missing pieces that could skew results.</li>
+                        <li><strong>Consistency:</strong> Formats data uniformly so algorithms can process it.</li>
+                        <li><strong>Validity:</strong> Removes outliers or impossible values.</li>
+                    </ul>
+                </div>
+                <p>
+                    In this tutorial, we will use the powerful <code>pandas</code> library. To start any data cleaning
+                    process, you first need to import it:
+                </p>
+                <pre><code class="language-python">import pandas as pd
+import numpy as np
+
+# Let's imagine we loaded a messy dataset
+# df = pd.read_csv('messy_data.csv')
+</code></pre>
+                <p class="mt-4">Click "Next" to dive into handling missing values.</p>
+            </div>
+        </section>
+
+        <!-- Page 2: Detecting Missing Values -->
+        <section id="page-2" class="page">
+            <h2 class="text-3xl font-bold mb-6 text-slate-900 border-b pb-2">1. Detecting Missing Values</h2>
+            <div class="prose prose-slate lg:prose-lg max-w-none">
+                <p>
+                    Before you can fix missing data, you need to find it. In pandas, missing values are typically
+                    represented as <code>NaN</code> (Not a Number) or <code>None</code>.
+                </p>
+
+                <h3 class="text-xl font-semibold mt-6 mb-3">Methods for Detection</h3>
+                <ul class="list-disc pl-6 space-y-2 mb-6">
+                    <li><code>df.isna()</code> or <code>df.isnull()</code>: Returns a boolean DataFrame indicating if
+                        values are missing.</li>
+                    <li><code>df.info()</code>: Provides a concise summary, including non-null counts.</li>
+                    <li><code>df.isna().sum()</code>: Extremely useful! Shows the total number of missing values per
+                        column.</li>
+                </ul>
+
+                <pre><code class="language-python"># Create sample data with missing values
+data = {'Name': ['Alice', 'Bob', 'Charlie', None],
+        'Age': [25, np.nan, 30, 22],
+        'Salary': [50000, 60000, np.nan, 45000]}
+df = pd.DataFrame(data)
+
+# Check for missing values in the whole dataframe
+print(df.isna())
+
+# Get the sum of missing values per column
+print("\nMissing values per column:")
+print(df.isna().sum())
+</code></pre>
+            </div>
+        </section>
+
+        <!-- Page 3: Dropping Missing Values -->
+        <section id="page-3" class="page">
+            <h2 class="text-3xl font-bold mb-6 text-slate-900 border-b pb-2">2. Dropping Missing Values (.dropna)</h2>
+            <div class="prose prose-slate lg:prose-lg max-w-none">
+                <p>
+                    The simplest approach to dealing with missing data is to remove it. You use the
+                    <code>.dropna()</code> method. However, use this cautiously, as you might lose valuable information.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 mb-6">
+                    <div class="bg-white p-4 rounded-lg shadow border border-slate-200">
+                        <h4 class="font-bold text-lg mb-2">Drop Rows</h4>
+                        <p class="text-sm text-slate-600 mb-2">Removes any row that contains at least one missing value.
+                        </p>
+                        <code class="block bg-slate-100 p-2 rounded">df.dropna()</code>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow border border-slate-200">
+                        <h4 class="font-bold text-lg mb-2">Drop Columns</h4>
+                        <p class="text-sm text-slate-600 mb-2">Removes columns containing missing values.</p>
+                        <code class="block bg-slate-100 p-2 rounded">df.dropna(axis=1)</code>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow border border-slate-200 md:col-span-2">
+                        <h4 class="font-bold text-lg mb-2">Target Specific Columns</h4>
+                        <p class="text-sm text-slate-600 mb-2">Only drop rows if data is missing in specific columns
+                            using the <code>subset</code> parameter.</p>
+                        <code class="block bg-slate-100 p-2 rounded">df.dropna(subset=['Age'])</code>
+                    </div>
+                </div>
+
+                <pre><code class="language-python"># Let's drop rows where 'Age' is missing
+df_dropped = df.dropna(subset=['Age'])
+print(df_dropped)
+</code></pre>
+            </div>
+        </section>
+
+        <!-- Page 4: Filling Missing Values -->
+        <section id="page-4" class="page">
+            <h2 class="text-3xl font-bold mb-6 text-slate-900 border-b pb-2">3. Filling Missing Values (.fillna)</h2>
+            <div class="prose prose-slate lg:prose-lg max-w-none">
+                <p>
+                    Instead of dropping data, it is often better to impute (fill in) the missing values. The
+                    <code>.fillna()</code> method is your primary tool here.
+                </p>
+
+                <h3 class="text-xl font-semibold mt-6 mb-3">Common Imputation Strategies:</h3>
+
+                <div class="space-y-4 mb-6">
+                    <div class="flex flex-col md:flex-row gap-4 items-start border-b pb-4">
+                        <div class="md:w-1/3 font-bold text-indigo-700">Constant Value</div>
+                        <div class="md:w-2/3">
+                            Fill with a specific value (e.g., 0 for counts, "Unknown" for categories).<br>
+                            <code>df['Name'].fillna('Unknown')</code>
+                        </div>
+                    </div>
+                    <div class="flex flex-col md:flex-row gap-4 items-start border-b pb-4">
+                        <div class="md:w-1/3 font-bold text-indigo-700">Mean / Median</div>
+                        <div class="md:w-2/3">
+                            Fill numerical columns with the average or middle value.<br>
+                            <code>df['Age'].fillna(df['Age'].mean())</code>
+                        </div>
+                    </div>
+                    <div class="flex flex-col md:flex-row gap-4 items-start pb-4">
+                        <div class="md:w-1/3 font-bold text-indigo-700">Forward/Backward Fill</div>
+                        <div class="md:w-2/3">
+                            Use the previous (ffill) or next (bfill) valid observation. Great for time series.<br>
+                            <code>df.fillna(method='ffill')</code>
+                        </div>
+                    </div>
+                </div>
+
+                <pre><code class="language-python"># Fill Age with mean, and Salary with median
+df['Age'] = df['Age'].fillna(df['Age'].mean())
+df['Salary'] = df['Salary'].fillna(df['Salary'].median())
+df['Name'] = df['Name'].fillna('Unknown')
+
+print(df)
+</code></pre>
+            </div>
+        </section>
+
+        <!-- Page 5: Handling Duplicates -->
+        <section id="page-5" class="page">
+            <h2 class="text-3xl font-bold mb-6 text-slate-900 border-b pb-2">4. Identifying & Removing Duplicates</h2>
+            <div class="prose prose-slate lg:prose-lg max-w-none">
+                <p>
+                    Duplicate records can distort your analysis (e.g., counting a sale twice). Pandas makes it easy to
+                    find and remove them.
+                </p>
+
+                <h3 class="text-xl font-semibold mt-6 mb-3">Identifying Duplicates: <code>.duplicated()</code></h3>
+                <p>
+                    Returns a boolean Series denoting duplicate rows. By default, it marks the <em>first</em> occurrence
+                    as <code>False</code> (not duplicate) and subsequent identical rows as <code>True</code>.
+                </p>
+                <pre><code class="language-python"># Create data with a duplicate row
+data_dup = {'ID': [1, 2, 2, 3], 'Value': ['A', 'B', 'B', 'C']}
+df_dup = pd.DataFrame(data_dup)
+
+# Find duplicates
+print(df_dup.duplicated())
+</code></pre>
+
+                <h3 class="text-xl font-semibold mt-8 mb-3">Removing Duplicates: <code>.drop_duplicates()</code></h3>
+                <p>
+                    Removes the duplicated rows based on all columns or a specific subset.
+                </p>
+                <pre><code class="language-python"># Remove duplicate rows entirely
+df_clean = df_dup.drop_duplicates()
+
+# Remove duplicates based on just the 'ID' column, keeping the last occurrence
+df_clean_id = df_dup.drop_duplicates(subset=['ID'], keep='last')
+</code></pre>
+            </div>
+        </section>
+
+        <!-- Page 6: Data Type Conversion -->
+        <section id="page-6" class="page">
+            <h2 class="text-3xl font-bold mb-6 text-slate-900 border-b pb-2">5. Fixing Data Types</h2>
+            <div class="prose prose-slate lg:prose-lg max-w-none">
+                <p>
+                    Often, data is loaded with incorrect types (e.g., numbers stored as strings). Incorrect types
+                    prevent mathematical operations or proper date filtering.
+                </p>
+
+                <h3 class="text-xl font-semibold mt-6 mb-2">Basic Conversion: <code>.astype()</code></h3>
+                <p>Use this when you are confident the data is clean and can be directly cast to a new type.</p>
+                <code
+                    class="block bg-slate-100 p-3 rounded mb-4">df['Category'] = df['Category'].astype('category')</code>
+
+                <h3 class="text-xl font-semibold mt-6 mb-2">Robust Numeric Conversion: <code>pd.to_numeric()</code></h3>
+                <p>
+                    Crucial when numerical columns contain messy text (like "$1,000" or "N/A"). The
+                    <code>errors='coerce'</code> argument is magic: it forces conversion, turning unparseable text into
+                    <code>NaN</code> instead of crashing.
+                </p>
+                <pre><code class="language-python"># 'Price' contains a string 'Not Available'
+df_types = pd.DataFrame({'Price': ['10', '20.5', 'Not Available', '30']})
+
+# errors='coerce' turns 'Not Available' into NaN
+df_types['Price'] = pd.to_numeric(df_types['Price'], errors='coerce')
+</code></pre>
+
+                <h3 class="text-xl font-semibold mt-6 mb-2">Date Conversion: <code>pd.to_datetime()</code></h3>
+                <p>Converts strings representing dates into actual datetime objects, allowing for powerful time-based
+                    operations.</p>
+                <pre><code class="language-python">df_dates = pd.DataFrame({'DateStr': ['2023-01-01', '2023/02/15', 'March 3, 2023']})
+df_dates['RealDate'] = pd.to_datetime(df_dates['DateStr'])
+</code></pre>
+            </div>
+        </section>
+
+        <!-- Page 7: Text Data Cleaning -->
+        <section id="page-7" class="page">
+            <h2 class="text-3xl font-bold mb-6 text-slate-900 border-b pb-2">6. String Formatting & Splitting</h2>
+            <div class="prose prose-slate lg:prose-lg max-w-none">
+                <p>
+                    Text data is famously messy. Pandas provides the <code>.str</code> accessor to apply string methods
+                    to entire columns efficiently.
+                </p>
+
+                <h3 class="text-xl font-semibold mt-6 mb-3">Basic Text Formatting</h3>
+                <ul class="list-disc pl-6 space-y-2 mb-4">
+                    <li><code>.str.lower()</code> / <code>.str.upper()</code> / <code>.str.title()</code>: Fix casing
+                        inconsistencies.</li>
+                    <li><code>.str.strip()</code>: Removes leading and trailing whitespaces (very common issue).</li>
+                </ul>
+                <pre><code class="language-python">df_text = pd.DataFrame({'City': [' New York ', 'los angeles', 'CHICAGO']})
+df_text['City_Clean'] = df_text['City'].str.strip().str.title()
+# Result: 'New York', 'Los Angeles', 'Chicago'
+</code></pre>
+
+                <h3 class="text-xl font-semibold mt-8 mb-3">Splitting & Replacing</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                    <div>
+                        <h4 class="font-bold mb-1">Replacing Substrings</h4>
+                        <p class="text-sm mb-2">Remove unwanted characters (like currency symbols).</p>
+                        <code class="block bg-slate-100 p-2 rounded">df['Cost'].str.replace('$', '')</code>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-1">Splitting Strings</h4>
+                        <p class="text-sm mb-2">Break one column into multiple based on a delimiter.</p>
+                        <code class="block bg-slate-100 p-2 rounded">df['FullName'].str.split(' ', expand=True)</code>
+                    </div>
+                </div>
+
+                <pre><code class="language-python"># Replacing commas to make a string numeric-ready
+df_money = pd.DataFrame({'Revenue': ['$1,000', '$2,500']})
+df_money['Rev_Num'] = df_money['Revenue'].str.replace('$', '').str.replace(',', '')
+df_money['Rev_Num'] = pd.to_numeric(df_money['Rev_Num'])
+</code></pre>
+            </div>
+        </section>
+
+        <!-- Page 8: Final Comprehensive Example -->
+        <section id="page-8" class="page">
+            <h2 class="text-3xl font-bold mb-4 text-slate-900 border-b pb-2">Final Tutorial: End-to-End Cleaning</h2>
+            <div class="prose prose-slate lg:prose-lg max-w-none">
+                <p class="mb-4">
+                    Let's put it all together. Imagine you receive a messy CSV of user data. Here is how you would apply
+                    all the techniques we've discussed in a typical workflow.
+                </p>
+
+                <pre><code class="language-python">import pandas as pd
+import numpy as np
+
+# 1. Load the messy data (simulated here)
+data = {
+    'user_id': [' 101 ', '102', '102', '103', '104'],
+    'full_name': ['john doe', 'JANE SMITH', 'JANE SMITH', 'alice jones', None],
+    'signup_date': ['2023-01-01', '01/15/2023', '01/15/2023', 'invalid_date', '2023-04-01'],
+    'account_balance': ['$1,500.50', '$200.00', '$200.00', 'N/A', '$3,450.00'],
+    'age': [25, 30, 30, np.nan, 45]
+}
+df = pd.DataFrame(data)
+
+print("--- Original Messy DataFrame ---")
+print(df)
+
+# 2. Handle Duplicates
+df = df.drop_duplicates()
+
+# 3. Text Formatting & Cleaning
+df['user_id'] = df['user_id'].str.strip()
+df['full_name'] = df['full_name'].str.title()
+
+# 4. Splitting Text (Create First and Last Name)
+# expand=True creates new columns instead of a list in one column
+name_split = df['full_name'].str.split(' ', expand=True)
+df['first_name'] = name_split[0]
+df['last_name'] = name_split[1]
+# We can drop the original full_name if we want
+df = df.drop('full_name', axis=1)
+
+# 5. Fixing Data Types & Cleaning Strings for Numbers
+# Remove $ and , then convert to float. Coerce errors (like 'N/A') to NaN
+df['account_balance'] = df['account_balance'].str.replace('$', '').str.replace(',', '')
+df['account_balance'] = pd.to_numeric(df['account_balance'], errors='coerce')
+
+# Convert dates, coercing 'invalid_date' to NaT (Not a Time)
+df['signup_date'] = pd.to_datetime(df['signup_date'], errors='coerce')
+
+# 6. Handling Missing Values (Imputation)
+# Fill missing age with median
+df['age'] = df['age'].fillna(df['age'].median())
+
+# Fill missing account balance with 0
+df['account_balance'] = df['account_balance'].fillna(0)
+
+# Fill missing names with 'Unknown'
+df['first_name'] = df['first_name'].fillna('Unknown')
+df['last_name'] = df['last_name'].fillna('Unknown')
+
+# Drop rows where signup date is completely invalid/missing
+df = df.dropna(subset=['signup_date'])
+
+print("\n--- Final Cleaned DataFrame ---")
+print(df)
+</code></pre>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Navigation Footer -->
+    <footer class="bg-white border-t border-slate-200 fixed bottom-0 w-full z-10 p-4">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <button id="btn-back"
+                class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg shadow-sm transition-colors duration-200 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+                        clip-rule="evenodd" />
+                </svg>
+                Back
+            </button>
+
+            <!-- Progress indicators (dots) -->
+            <div id="progress-dots" class="hidden md:flex gap-2">
+                <!-- Dots injected via JS -->
+            </div>
+
+            <button id="btn-next"
+                class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-md transition-colors duration-200 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                Next
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                        clip-rule="evenodd" />
+                </svg>
+            </button>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Navigation and Interactions -->
+    <script src="../js/data_cleaning.js"></script>
+</body>
+
+</html>
